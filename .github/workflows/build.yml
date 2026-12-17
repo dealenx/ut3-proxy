@@ -16,10 +16,10 @@ jobs:
       matrix:
         platform: [x86, x64]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: microsoft/setup-msbuild@v3
       - run: msbuild ut3proxy.sln /m /p:Configuration=Release /p:Platform=${{ matrix.platform }}
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: dinput8-${{ matrix.platform }}
           path: '**/dinput8.dll'
@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           path: dist
       - run: |
