@@ -11,18 +11,15 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [x86, x64]
     steps:
       - uses: actions/checkout@v7
       - uses: microsoft/setup-msbuild@v3
-      - run: msbuild ut3proxy.sln /m /p:Configuration=Release /p:Platform=${{ matrix.platform }}
+      # UT3.exe is 32-bit only, so this is the one file players need, already named dinput8.dll.
+      - run: msbuild ut3proxy.sln /m /p:Configuration=Release /p:Platform=x86 /p:OutDir=out\
       - uses: actions/upload-artifact@v7
         with:
-          name: dinput8-${{ matrix.platform }}
-          path: '**/dinput8.dll'
+          name: dinput8
+          path: out/dinput8.dll
           if-no-files-found: error
 
   release:
@@ -36,11 +33,9 @@ jobs:
         with:
           path: dist
       - run: |
-          mv dist/dinput8-x86/Release/dinput8.dll dinput8-x86.dll
-          mv dist/dinput8-x64/x64/Release/dinput8.dll dinput8-x64.dll
           gh release create "v$VERSION-${GITHUB_REF_NAME}.${GITHUB_SHA::7}" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "v$VERSION-${GITHUB_REF_NAME}.${GITHUB_SHA::7}" --generate-notes \
-            dinput8-x86.dll dinput8-x64.dll
+            dist/dinput8/dinput8.dll
         env:
           GH_TOKEN: ${{ github.token }}
