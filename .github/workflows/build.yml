@@ -36,6 +36,6 @@ jobs:
           gh release create "v$VERSION-${GITHUB_REF_NAME}.${GITHUB_SHA::7}" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "v$VERSION-${GITHUB_REF_NAME}.${GITHUB_SHA::7}" --generate-notes \
-            dist/dinput8/dinput8.dll
+            dist/dinput8.dll
         env:
           GH_TOKEN: ${{ github.token }}
