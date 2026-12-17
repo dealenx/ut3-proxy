@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  VERSION: 1.0.0
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,3 +24,23 @@ jobs:
           name: dinput8-${{ matrix.platform }}
           path: '**/dinput8.dll'
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+      - run: |
+          mv dist/dinput8-x86/Release/dinput8.dll dinput8-x86.dll
+          mv dist/dinput8-x64/x64/Release/dinput8.dll dinput8-x64.dll
+          gh release create "v$VERSION-${GITHUB_REF_NAME}.${GITHUB_SHA::7}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION-${GITHUB_REF_NAME}.${GITHUB_SHA::7}" --generate-notes \
+            dinput8-x86.dll dinput8-x64.dll
+        env:
+          GH_TOKEN: ${{ github.token }}
